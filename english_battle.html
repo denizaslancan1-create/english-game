@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Battle</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101827;color:#f7f8fc;font:16px system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;min-height:100vh;padding:18px}
+main{width:min(100%,520px);background:#1b2940;border:1px solid #34445f;border-radius:22px;padding:24px;box-shadow:0 18px 55px #0005}
+h1{margin:0;font-size:30px} .sub{color:#b7c4d9;margin:6px 0 22px}.pill{display:inline-block;background:#263c5c;color:#bcd5ff;padding:6px 10px;border-radius:99px;font-size:13px}
+label{display:block;margin:14px 0 6px;color:#cbd5e1}input{width:100%;padding:13px;border-radius:12px;border:1px solid #536783;background:#111c2e;color:white;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#69a7ff;color:#081426;font-weight:750;font-size:16px;margin-top:12px;cursor:pointer}
+.option{background:#253752;color:#fff;border:1px solid #536783;text-align:left;margin:7px 0}.option:disabled{opacity:.85;cursor:default}.correct{border-color:#46d49a;background:#174b42}.wrong{border-color:#ff8585;background:#542b38}
+.muted{color:#b7c4d9;font-size:14px}.progress{height:8px;background:#34445f;border-radius:9px;overflow:hidden;margin:14px 0}.bar{height:100%;background:#69a7ff;width:0}.feedback{padding:12px;background:#111c2e;border-radius:12px;margin-top:12px;line-height:1.5}.hidden{display:none}.score{font-size:46px;font-weight:800;text-align:center;margin:12px}
+</style></head>
+<body><main>
+<div class="pill">2 kişilik İngilizce kelime yarışı</div>
+<h1>🏆 ENGLISH BATTLE</h1><p class="sub">Kolay seviye · 10 soru · Her doğru cevap 10 puan</p>
+<section id="start">
+<label for="name">Oyuncu adı</label><input id="name" maxlength="24" placeholder="Adını yaz">
+<p class="muted">Sen ve arkadaşın aynı oyunu kendi telefonunuzda ayrı ayrı çözün. Sonuçlarınızı WhatsApp'ta karşılaştırın.</p>
+<button id="begin">Yarışmaya başla</button>
+</section>
+<section id="game" class="hidden">
+<div style="display:flex;justify-content:space-between;gap:10px"><span class="pill" id="count">Soru 1/10</span><span class="pill" id="points">0 puan</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p class="muted">İngilizcesini seç:</p><h2 id="prompt" style="font-size:32px;margin:8px 0 16px"></h2>
+<div id="answers"></div><div id="feedback" class="feedback hidden"></div><button id="next" class="hidden">Sonraki soru</button>
+</section>
+<section id="end" class="hidden">
+<p class="muted" style="text-align:center">YARIŞMA TAMAMLANDI</p><div class="score" id="finalscore">0/100</div><h2 id="resultname" style="text-align:center"></h2>
+<p class="muted" style="text-align:center" id="summary"></p>
+<button id="share">Sonucumu WhatsApp'ta paylaş</button><button id="again" style="background:#344b6b;color:white">Tekrar oyna</button>
+</section>
+</main>
+<script>
+const qs=[
+["Elma","Apple",["Apple","Orange","Banana"],"Apple = Elma"],
+["Kitap","Book",["Pen","Book","Table"],"Book = Kitap"],
+["Su","Water",["Milk","Food","Water"],"Water = Su"],
+["Köpek","Dog",["Cat","Dog","Bird"],"Dog = Köpek"],
+["Güzel","Beautiful",["Beautiful","Small","Fast"],"Beautiful = Güzel"],
+["Teşekkür ederim","Thank you",["Good morning","Sorry","Thank you"],"Thank you = Teşekkür ederim"],
+["Okul","School",["School","House","Shop"],"School = Okul"],
+["Arkadaş","Friend",["Family","Friend","Teacher"],"Friend = Arkadaş"],
+["Ben mutluyum","I am happy",["I am hungry","I am happy","I am tired"],"I am happy = Ben mutluyum"],
+["Ben su istiyorum","I want water",["I drink water","I want water","I like water"],"I want water = Ben su istiyorum"]
+];
+let idx=0,score=0,name="Oyuncu",locked=false;
+const $=id=>document.getElementById(id);
+$("begin").onclick=()=>{name=$("name").value.trim()||"Oyuncu";$("start").classList.add("hidden");$("game").classList.remove("hidden");render()};
+function render(){
+ locked=false;$("count").textContent=`Soru ${idx+1}/10`;$("points").textContent=score+" puan";$("bar").style.width=(idx*10)+"%";
+ $("prompt").textContent=qs[idx][0];$("feedback").classList.add("hidden");$("next").classList.add("hidden");$("answers").innerHTML="";
+ qs[idx][2].forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.textContent="ABC"[i]+". "+v;b.onclick=()=>choose(i,b);$("answers").appendChild(b)});
+}
+function choose(i,btn){
+ if(locked)return;locked=true;let q=qs[idx],correct=q[2][i]===q[1];
+ if(correct)score+=10;
+ [...$("answers").children].forEach((b,j)=>{b.disabled=true;if(q[2][j]===q[1])b.classList.add("correct");else if(j===i)b.classList.add("wrong")});
+ $("points").textContent=score+" puan";$("feedback").classList.remove("hidden");$("feedback").innerHTML=(correct?"✅ Doğru! ":"❌ Bu kez olmadı. ")+q[3];
+ $("next").classList.remove("hidden");$("next").textContent=idx===9?"Sonucu gör":"Sonraki soru";
+}
+$("next").onclick=()=>{idx++;if(idx===10){$("game").classList.add("hidden");$("end").classList.remove("hidden");$("finalscore").textContent=score+"/100";$("resultname").textContent=name;$("summary").textContent=`${name}, 10 soruyu tamamladın. Arkadaşının sonucuyla karşılaştır!`;}else render()};
+$("share").onclick=()=>{let msg=`🏆 ENGLISH BATTLE sonucu\nOyuncu: ${name}\nPuan: ${score}/100\nBen bitirdim! Sen de çöz ve sonucunu gönder 😎`;location.href="https://wa.me/?text="+encodeURIComponent(msg)};
+$("again").onclick=()=>{idx=0;score=0;$("end").classList.add("hidden");$("start").classList.remove("hidden");$("name").value=name};
+</script></body></html>
